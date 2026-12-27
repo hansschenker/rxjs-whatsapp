@@ -1,0 +1,22 @@
+Ali sends 100 unique text messages in one run. He sends 60 directly to Ayşe and
+40 to a group with Ayşe and Cem. Leave Ali’s own display out of this exercise.
+
+When I reconnect, combine missed and live messages. Show a message exactly once,
+as soon as all earlier messages in that chat are visible. Use the position the
+server assigned within that chat. Keep other chats moving while one waits.
+A retry has the same message ID, even if a new copy arrives from history.
+
+Ayşe sees direct messages 1 through 40, then misses 41 and 42 while offline.
+After she reconnects, 43 arrives live. Hold it. Show group message 1 immediately
+to both readers. History then brings 41, 42 and another copy of 43. Show 41 as
+soon as it arrives, then 42 followed immediately by 43. Ignore the extra copy.
+Keep the inbox when a connection changes. Stop both old inputs. Closing the
+reader stops all its inputs and discards pending work.
+
+Show Ali that a message is stored when the server confirms saving it. A push
+notification alone cannot establish delivery. Track delivery and reading per
+recipient and message. A late or repeated receipt cannot move progress backwards.
+
+A heartbeat means the reader is online. After the agreed silence interval,
+show the reader offline with the last heartbeat time as last seen. The next
+heartbeat restores presence. For this simulation use a five millisecond interval.

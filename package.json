@@ -1,0 +1,16 @@
+{
+  "name": "rxjs-whatsapp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Advanced Acceptance Test 01 — Reactive Messaging",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run test:aat-01",
+    "test:aat-01": "npm run build && node --test test/messaging.test.mjs",
+    "demo": "npm run build && node demo.mjs"
+  },
+  "dependencies": { "rxjs": "7.8.2" },
+  "devDependencies": { "typescript": "5.8.3" },
+  "engines": { "node": ">=22" }
+}
