@@ -6,6 +6,16 @@
 
 This WhatsApp-style exercise is the first advanced case for the [RxJS Construction Engine](https://github.com/hansschenker/rxjs-cse/blob/main/acceptance/AAT-01.md). It provides a hand-written RxJS 7.8.2 reference and a separate verifier. **Automated construction remains open.** The [acceptance plan](https://github.com/hansschenker/rxjs-cse-plan/blob/main/acceptance/AAT-01.md) describes what a generated workflow must demonstrate.
 
+## Interactive simulation
+
+[Open the WhatsApp simulation on Netxpert](https://netxpert.ch/rxjs-whatsapp/)
+
+The browser opens at 52 ms, one step before the missing message returns. Choose **Arrival order** to reveal the premature reply. Switch back to **Chat order** and step forward. Select **Scenario guide → Play all 100 messages** to run from zero. Use the event log to revisit a moment, or change to the group chat to compare Ayşe’s and Cem’s receipts.
+
+The [browser recording](src/simulation.ts) runs the same RxJS functions on a virtual clock. Four [replay checks](test/simulation.test.mjs) compare its outputs with the acceptance fixture. The screen uses [illustrative captions](src/captions.ts) for the numbered messages. D41–D43 keep the original train conversation. Playback slows during recovery without changing any event time.
+
+After installing dependencies, run `npm run build:site` and open `dist/site/index.html`. The generated page includes its own scripts, styles, artwork and font. It also works offline. The [browser smoke test](test/browser.mjs) runs with Google Chrome on the CI runner.
+
 ## Run it
 
 Use Node.js 22 or later in this repository.

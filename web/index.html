@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Replay a 100-message RxJS experiment. Watch the phone go offline, recover missing messages and ignore a duplicate.">
+<meta name="theme-color" content="#075f54">
+<title>WhatsApp simulation · RxJS Messaging Lab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23008673'/%3E%3Cpath d='M5 16h6l3-6 4 12 3-6h6' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<style>/* styles */</style>
+</head>
+<body>
+<!-- artwork -->
+<header class="mast">
+  <div class="wrap row">
+    <div class="brand"><svg aria-hidden="true"><use href="#brand"/></svg>RxJS <span>Lab</span></div>
+    <div class="context">Reactive messaging</div>
+    <nav>
+      <button id="guide"><svg><use href="#book"/></svg>Scenario guide</button>
+      <a class="source" href="https://github.com/hansschenker/rxjs-whatsapp" target="_blank" rel="noopener">GitHub <svg><use href="#out"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="heading">
+    <div>
+      <div class="row"><h1>WhatsApp simulation</h1><span class="tag">AAT-01</span></div>
+      <p>100 unique messages <b>·</b> 60 direct <b>·</b> 40 group</p>
+    </div>
+    <div class="segment chats" role="group" aria-label="Conversation">
+      <button id="direct" aria-pressed="true"><svg><use href="#message"/></svg>Direct chat</button>
+      <button id="groupChat" aria-pressed="false"><svg><use href="#group"/></svg>Group chat</button>
+    </div>
+  </section>
+
+  <section class="transport box" aria-label="Playback controls">
+    <div class="buttons">
+      <button class="primary" id="toggle"><svg><use href="#play"/></svg>Play</button>
+      <button id="back" class="icon" title="Previous millisecond (←)" aria-label="Previous millisecond"><svg><use href="#prev"/></svg></button>
+      <button id="forward" class="icon" title="Next millisecond (→)" aria-label="Next millisecond"><svg><use href="#next"/></svg></button>
+      <button id="restart" class="icon" title="Restart from 0 ms (R)" aria-label="Restart from 0 ms"><svg><use href="#reset"/></svg></button>
+    </div>
+    <div class="timeline">
+      <input type="range" aria-label="Virtual time" id="time" min="0" max="111" value="52" step="1">
+      <div class="marks"><span>0 ms</span><button id="focus" title="Jump to 45 ms"><i></i>Reconnect window</button><span>111 ms</span></div>
+    </div>
+    <div class="clock"><svg><use href="#clock"/></svg><strong id="now">52</strong>ms</div>
+    <label class="speed dropdown">
+      <select id="speed" aria-label="Playback speed">
+        <option value=".25">0.25×</option><option value=".5">0.5×</option>
+        <option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option>
+      </select><svg><use href="#down"/></svg>
+    </label>
+    <label class="jump dropdown">
+      <svg><use href="#skip"/></svg><span>Jump to</span><svg><use href="#down"/></svg>
+      <select id="jump" aria-label="Jump to event">
+        <option value="" selected disabled>Jump to event</option>
+        <option value="0">0 ms · Start</option>
+        <option value="45">45 ms · Offline</option>
+        <option value="49">49 ms · Reconnect</option>
+        <option value="50">50 ms · D43 arrives</option>
+        <option value="51">51 ms · First group message</option>
+        <option value="52">52 ms · D41 recovered</option>
+        <option value="53">53 ms · Gap closes</option>
+        <option value="54">54 ms · Duplicate</option>
+        <option value="56">56 ms · Read receipts</option>
+        <option value="72">72 ms · Group traffic</option>
+        <option value="111">111 ms · Finish</option>
+      </select>
+    </label>
+  </section>
+
+  <div class="workspace">
+    <section class="phone box" aria-labelledby="personA">
+      <header class="contact">
+        <svg class="avatar" aria-hidden="true"><use href="#ali"/></svg>
+        <div><h2 id="personA">Ali</h2><small>Sender</small></div>
+        <div class="counter"><strong id="sent">0</strong><span> sent</span></div>
+      </header>
+      <div id="outgoing" class="paper outgoing" tabindex="0" aria-label="Sent messages"></div>
+      <div class="foot" id="outNote"></div>
+    </section>
+
+    <section class="phone box" aria-labelledby="personB">
+      <header class="contact">
+        <svg class="avatar" aria-hidden="true"><use id="portrait" href="#ayse"/></svg>
+        <div>
+          <div class="row"><h2 id="personB">Ayşe</h2><button id="switchReader" hidden title="Switch group recipient"></button></div>
+          <small id="connection"></small>
+        </div>
+        <div class="counter"><strong id="seen">0</strong><span> shown</span></div>
+      </header>
+      <div id="incoming" class="paper incoming" tabindex="0" aria-label="Displayed messages"></div>
+      <div class="foot" id="inNote"></div>
+    </section>
+
+    <section class="log box" aria-labelledby="eventsHeading">
+      <header><svg><use href="#pulse"/></svg><h2 id="eventsHeading">Event log</h2>
+        <button class="icon" id="expandLog" aria-label="Open full event log" title="Open full event log"><svg><use href="#expand"/></svg></button>
+      </header>
+      <div id="logItems" tabindex="0" aria-label="Latest events"></div>
+      <div class="foot"><span id="total"></span><span id="totals"></span></div>
+    </section>
+  </div>
+
+  <section class="explanation box" aria-label="Compare display policies">
+    <div class="tipIcon"><svg><use href="#info"/></svg></div>
+    <div id="insight"><h2 id="story"></h2><p id="reason"></p></div>
+    <div class="policy">
+      <div class="segment" role="group" aria-label="Ayşe’s display policy">
+        <button id="ordered" aria-pressed="true">Chat order</button>
+        <button id="early" aria-pressed="false">Arrival order</button>
+      </div>
+    </div>
+  </section>
+  <div class="quick" aria-label="Scenario checkpoints">
+    <strong>Key moments</strong>
+    <div id="keys"></div>
+  </div>
+  <footer>
+    <span>RxJS 7.8.2 <b>·</b> Virtual time <b>·</b> Simulated messages</span>
+    <a href="https://github.com/hansschenker/rxjs-cse/blob/main/acceptance/AAT-01.md" target="_blank" rel="noopener">Acceptance criteria <svg><use href="#out"/></svg></a>
+  </footer>
+</main>
+<dialog id="details" aria-labelledby="modalTitle">
+  <header><h2 id="modalTitle">Scenario guide</h2><button id="dismiss" class="icon" aria-label="Close"><svg><use href="#close"/></svg></button></header>
+  <div id="content"></div>
+</dialog>
+<noscript>Enable JavaScript to run this RxJS simulation.</noscript>
+<script>/* app */</script>
+<!-- licenses -->
+</body>
+</html>

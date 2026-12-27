@@ -19,3 +19,7 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm test
       - run: node demo.mjs
+      - name: Build and exercise the browser simulation
+        run: |
+          node web/build.mjs
+          node test/browser.mjs
